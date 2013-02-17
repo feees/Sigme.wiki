@@ -115,25 +115,25 @@ Com a base de dados criada, é preciso configurar a fonte de dados no servidor d
 	```
 	
 4. Localize e abra o arquivo `$JBOSS_HOME/standalone/configuration/standalone.xml`, procure a tag `<datasources>` e, dentro dela, adicione a seguinte configuração:
-
-```xml
-<datasource jndi-name="java:/jboss/datasources/Sigme" pool-name="sigmePool" enabled="true" jta="true" use-java-context="true" use-ccm="true">
-  <connection-url>jdbc:mysql://localhost:3306/sigme</connection-url>
-  <driver>mysql</driver>
-  <security>
-    <user-name>sigme</user-name>
-    <password>sigme</password>
-  </security>
-  <statement>
-    <prepared-statement-cache-size>100</prepared-statement-cache-size>
-    <share-prepared-statements/>
-  </statement>
-</datasource>
-```
-
+	
+	```xml
+	<datasource jndi-name="java:/jboss/datasources/Sigme" pool-name="sigmePool" enabled="true" jta="true" use-java-context="true" use-ccm="true">
+	  <connection-url>jdbc:mysql://localhost:3306/sigme</connection-url>
+	  <driver>mysql</driver>
+	  <security>
+	    <user-name>sigme</user-name>
+	    <password>sigme</password>
+	  </security>
+	  <statement>
+	    <prepared-statement-cache-size>100</prepared-statement-cache-size>
+	    <share-prepared-statements/>
+	  </statement>
+	</datasource>
+	```
+	
 5. Neste mesmo arquivo de configuração, localize a tag `<drivers>` dentro da tag `<datasources>`, e adicione a seguinte configuração:
-
-```xml
-<driver name="mysql" module="com.mysql"/>
-```
+	
+	```xml
+	<driver name="mysql" module="com.mysql"/>
+	```
 
