@@ -137,3 +137,8 @@ Com a base de dados criada, é preciso configurar a fonte de dados no servidor d
 	<driver name="mysql" module="com.mysql"/>
 	```
 
+
+Passo 5 - Implantação do Sigme no servidor e primeira execução
+--------------------------------------------------------------
+
+Em construção...
