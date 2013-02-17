@@ -100,20 +100,20 @@ Com a base de dados criada, é preciso configurar a fonte de dados no servidor d
 2. Copie o JAR do MySQL Connector/J para o diretório criado acima. No passo 1, foi feito o download desta ferramenta. Ao descompactá-la, você deve encontrar o arquivo `mysql-connector-java-5.1.23-bin.jar` (o nome pode variar com a versão). Este é o JAR do Connector/J;
 
 3. Ainda na pasta `com/mysql/main`, crie um arquivo com o nome `module.xml` e com o seguinte conteúdo (atenção: se você obteve uma versão diferente do MySQL Connector/J, altere o nome do arquivo `mysql-connector-java-5.1.23-bin.jar` pelo nome apropriado):
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
- 
-<module xmlns="urn:jboss:module:1.0" name="com.mysql">
-  <resources>
-    <resource-root path="mysql-connector-java-5.1.23-bin.jar"/>
-  </resources>
-  <dependencies>
-    <module name="javax.api"/>
-  </dependencies>
-</module>
-```
-
+	
+	```xml
+	<?xml version="1.0" encoding="UTF-8"?>
+	 
+	<module xmlns="urn:jboss:module:1.0" name="com.mysql">
+	  <resources>
+	    <resource-root path="mysql-connector-java-5.1.23-bin.jar"/>
+	  </resources>
+	  <dependencies>
+	    <module name="javax.api"/>
+	  </dependencies>
+	</module>
+	```
+	
 4. Localize e abra o arquivo `$JBOSS_HOME/standalone/configuration/standalone.xml`, procure a tag `<datasources>` e, dentro dela, adicione a seguinte configuração:
 
 ```xml
