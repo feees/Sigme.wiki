@@ -12,8 +12,8 @@ A seguir encontram-se instruções detalhadas para obtenção e instalação do 
 
 
 
-Instalação das ferramentas necessárias
---------------------------------------
+Passo 1 - Instalação das ferramentas necessárias
+------------------------------------------------
 
 Para executar o Sigme são necessários a IDE Eclipse, o servidor de aplicações JBoss e o banco de dados MySQL. As instruções contidas nesta wiki foram testadas com as seguintes versões destas ferramentas:
 
@@ -29,8 +29,8 @@ Como a instalação varia dependendo do sistema operacional (Linux, MacOS, Windo
 
 
 
-Obtenção do código-fonte do Sigme
----------------------------------
+Passo 2 - Obtenção do código-fonte do Sigme
+-------------------------------------------
 
 Para obter o código-fonte do Sigme no Github, é preciso instalar a extensão do Eclipse que dá suporte ao Git. Abra o Eclipse (um executável chamado `eclipse` ou `Eclipse` deve encontrar-se no diretório `$ECLIPSE_HOME`) e clique em _Help > Check for Updates_ para instalar as últimas atualizações da IDE. Em seguida, clique em _Help > Install New Software..._ para instalar o EGit:
 
@@ -52,8 +52,8 @@ O projeto Sigme aparecerá na visão _Project Explorer_ do Eclipse, possivelment
 
 
 
-Integração do servidor de aplicações à IDE e ao projeto
--------------------------------------------------------
+Passo 3 - Integração do servidor de aplicações à IDE e ao projeto
+-----------------------------------------------------------------
 
 Sendo o Sigme um projeto em desenvolvimento, a sua implantação no servidor de aplicação se dará por intermédio da IDE. Para tanto, precisamos integrar o servidor de aplicações JBoss e a IDE Eclipse.
 
@@ -80,7 +80,60 @@ Neste ponto, o projeto Sigme não deverá ter mais nenhum erro (confira na visã
 
 
 
-Criação da base de dados e integração ao servidor de aplicações
----------------------------------------------------------------
+Passo 4 - Criação da base de dados e integração ao servidor de aplicações
+-------------------------------------------------------------------------
 
-Em construção...
+O Sigme utiliza a JPA (Java Persistence API) para a persistência de objetos em banco de dados, apoiando-se sobre o Hibernate provido pelo servidor JBoss como implementação da JPA 2.0. Além da API padrão, o Hibernate oferece uma ferramenta de criação das tabelas do banco de dados a partir das definições das classes persistentes. Portanto, as únicas operações que precisam ser feitas diretamente no banco de dados MySQL são:
+
+* Criar uma base de dados chamada `sigme`;
+* Criar um usuário chamado `sigme` com senha `sigme`;
+* Dar permissão completa ao usuário `sigme` sobre a base de dados `sigme`.
+
+Tais operações podem ser feitas de qualquer cliente MySQL. No próprio site do MySQL é possível obter o [MySQL Workbench](http://www.mysql.com/products/workbench/), caso você não tenha nenhum cliente instalado ainda. Caso precise de instruções mais detalhadas de como criar uma base de dados e um usuário no banco, dê uma olhada em um [post no meu blog](http://www.inf.ufes.br/~vitorsouza/en/blog/developing-a-java-ee-6-web-profile-application-from-scratch/) (em inglês) no qual explico como desenvolver uma aplicação Java EE 6 Web Profile do zero.
+
+> Nota: [este post em um fórum](http://forums.mysql.com/read.php?160,568387,571696#msg-571696) pode ser útil se você tiver problemas ao tentar adicionar um novo usuário o servidor MySQL usando o MySQL Workbench.
+
+Com a base de dados criada, é preciso configurar a fonte de dados no servidor de aplicações para que a unidade de persistência já presente nas configurações do Sigme funcione. Para fazer isso, certifique-se que o servidor JBoss está desligado e siga os passos abaixo:
+
+1. Navegue até o diretório `$JBOSS_HOME/modules` e crie a seguinte estrutura de sub-diretórios: `com/mysql/main` (Utilizamos `/` para separar diretórios, porém usuários de Windows devem substitui-la por `\`);
+
+2. Copie o JAR do MySQL Connector/J para o diretório criado acima. No passo 1, foi feito o download desta ferramenta. Ao descompactá-la, você deve encontrar o arquivo `mysql-connector-java-5.1.23-bin.jar` (o nome pode variar com a versão). Este é o JAR do Connector/J;
+
+3. Ainda na pasta `com/mysql/main`, crie um arquivo com o nome `module.xml` e com o seguinte conteúdo (atenção: se você obteve uma versão diferente do MySQL Connector/J, altere o nome do arquivo `mysql-connector-java-5.1.23-bin.jar` pelo nome apropriado):
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+ 
+<module xmlns="urn:jboss:module:1.0" name="com.mysql">
+  <resources>
+    <resource-root path="mysql-connector-java-5.1.23-bin.jar"/>
+  </resources>
+  <dependencies>
+    <module name="javax.api"/>
+  </dependencies>
+</module>
+```
+
+4. Localize e abra o arquivo `$JBOSS_HOME/standalone/configuration/standalone.xml`, procure a tag `<datasources>` e, dentro dela, adicione a seguinte configuração:
+
+```xml
+<datasource jndi-name="java:/jboss/datasources/Sigme" pool-name="sigmePool" enabled="true" jta="true" use-java-context="true" use-ccm="true">
+  <connection-url>jdbc:mysql://localhost:3306/sigme</connection-url>
+  <driver>mysql</driver>
+  <security>
+    <user-name>sigme</user-name>
+    <password>sigme</password>
+  </security>
+  <statement>
+    <prepared-statement-cache-size>100</prepared-statement-cache-size>
+    <share-prepared-statements/>
+  </statement>
+</datasource>
+```
+
+5. Neste mesmo arquivo de configuração, localize a tag `<drivers>` dentro da tag `<datasources>`, e adicione a seguinte configuração:
+
+```xml
+<driver name="mysql" module="com.mysql"/>
+```
+
