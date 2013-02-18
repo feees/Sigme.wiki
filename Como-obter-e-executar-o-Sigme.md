@@ -7,7 +7,7 @@ A seguir encontram-se instruções detalhadas para obtenção e instalação do 
 1. Instalação das ferramentas necessárias;
 2. Obtenção do código-fonte do Sigme;
 3. Integração do servidor de aplicações à IDE e ao projeto;
-4. Criação da base de dados e integração ao servidor de aplicações;
+4. Criação da base de dados e configuração do servidor de aplicações;
 5. Implantação do Sigme no servidor e primeira execução.
 
 
@@ -23,7 +23,7 @@ Para executar o Sigme são necessários a IDE Eclipse, o servidor de aplicaçõe
 * MySQL Server 5.6.10 ([download](http://www.mysql.com/downloads/));
 * MySQL Connector/J JDBC Driver v5.1.23 ([download](http://www.mysql.com/downloads/connector/j/)).
 
-Versões mais recentes destas ferramentas provavelmente também funcionarão, em especial o servidor MySQL, pois bancos de dados tendem a ser bastante estáveis com relação a atualizações. É provável também que o servidor _JBoss 7.0.2.Final Web Profile Only_ também sirva, caso o leitor prefira fazer o download de um arquivo menor (aproximadamente metade do tamanho do servidor 7.1.1 completo).
+Versões mais recentes destas ferramentas provavelmente também funcionarão, em especial o servidor MySQL, pois bancos de dados tendem a ser bastante estáveis com relação a atualizações. É provável também que o servidor _JBoss 7.0.2.Final Web Profile Only_ também sirva, porém dois módulos da versão completa do JBoss serão necessários para utilização do Java Messaging Service: `org/jboss/as/messaging`, `org/hornetq/main` e `org/hornetq/ra`. Caso o usuário não esteja familiarizado com o JBoss é melhor utilizar a versão completa listada acima para evitar contratempos.
 
 Como a instalação varia dependendo do sistema operacional (Linux, MacOS, Windows), esta página não contém instruções detalhadas de instalação. Em geral, para o Eclipse e o JBoss AS basta descompactá-los em algum local do seu disco rígido (utilizaremos os termos `$ECLIPSE_HOME` e `$JBOSS_HOME` para nos referirmos aos diretórios onde foram descompactados, respectivamente, o Eclipse e o JBoss). O kit de desenvolvimento do Java e o MySQL Server podem ser instalados via assistente de instalação (MacOS, Windows) ou por meio de ferramenta de gerenciamento de pacotes (ex.: `apt-get` no Ubuntu Linux e outras distribuições baseadas no [Debian](http://www.debian.org)). O Connector/J será utilizado somente no passo 4 para integrar o servidor de aplicações ao banco de dados.
 
@@ -80,8 +80,8 @@ Neste ponto, o projeto Sigme não deverá ter mais nenhum erro (confira na visã
 
 
 
-Passo 4 - Criação da base de dados e integração ao servidor de aplicações
--------------------------------------------------------------------------
+Passo 4 - Criação da base de dados e configuração do servidor de aplicações
+---------------------------------------------------------------------------
 
 O Sigme utiliza a JPA (Java Persistence API) para a persistência de objetos em banco de dados, apoiando-se sobre o Hibernate provido pelo servidor JBoss como implementação da JPA 2.0. Além da API padrão, o Hibernate oferece uma ferramenta de criação das tabelas do banco de dados a partir das definições das classes persistentes. Portanto, as únicas operações que precisam ser feitas diretamente no banco de dados MySQL são:
 
@@ -93,7 +93,7 @@ Tais operações podem ser feitas de qualquer cliente MySQL. No próprio site do
 
 > Nota: [este post em um fórum](http://forums.mysql.com/read.php?160,568387,571696#msg-571696) pode ser útil se você tiver problemas ao tentar adicionar um novo usuário o servidor MySQL usando o MySQL Workbench.
 
-Com a base de dados criada, é preciso configurar a fonte de dados no servidor de aplicações para que a unidade de persistência já presente nas configurações do Sigme funcione. Para fazer isso, certifique-se que o servidor JBoss está desligado e siga os passos abaixo:
+Com a base de dados criada, é preciso configurar a fonte de dados no servidor de aplicações para que a unidade de persistência já presente nas configurações do Sigme funcione. Além disso, o Sigme utiliza o Java Messaging Service (JMS) para envio de mensagens e isso também deve ser configurado. Para fazer isso, certifique-se que o servidor JBoss está desligado e siga os passos abaixo:
 
 1. Navegue até o diretório `$JBOSS_HOME/modules` e crie a seguinte estrutura de sub-diretórios: `com/mysql/main` (Utilizamos `/` para separar diretórios, porém usuários de Windows devem substitui-la por `\`);
 
@@ -114,7 +114,9 @@ Com a base de dados criada, é preciso configurar a fonte de dados no servidor d
 	</module>
 	```
 	
-4. Localize e abra o arquivo `$JBOSS_HOME/standalone/configuration/standalone.xml`, procure a tag `<datasources>` e, dentro dela, adicione a seguinte configuração:
+4. Navegue até o diretório `$JBOSS_HOME/standalone/configuration` e renomeie o arquivo `standalone.xml` para `standalone-default.xml`. Em seguida, renomeie o arquivo `standalone-full.xml` para `standalone.xml` para que este seja utilizado por padrão pelo servidor para configurar-se;
+
+5. Abra o arquivo `standalone.xml`, procure a tag `<datasources>` e, dentro dela, adicione a seguinte configuração:
 	
 	```xml
 	<datasource jndi-name="java:/jboss/datasources/Sigme" pool-name="sigmePool" enabled="true" jta="true" use-java-context="true" use-ccm="true">
@@ -131,14 +133,44 @@ Com a base de dados criada, é preciso configurar a fonte de dados no servidor d
 	</datasource>
 	```
 	
-5. Neste mesmo arquivo de configuração, localize a tag `<drivers>` dentro da tag `<datasources>`, e adicione a seguinte configuração:
+6. Neste mesmo arquivo de configuração, localize a tag `<drivers>` dentro da tag `<datasources>`, e adicione a seguinte configuração:
 	
 	```xml
 	<driver name="mysql" module="com.mysql"/>
 	```
+	
+7. Por fim, utilizaremos as configurações de fábrica do JMS, bastando apenas adicionar uma fila de eventos à configuração. Ainda no mesmo arquivo de configuração, localize a tag `<jms-destinations>` e adicione abaixo da mesma:
+
+	```xml
+	<jms-queue name="backgroundEventQueue">
+	  <entry name="queue/backgroundEventQueue"/>
+	</jms-queue>
+	```
+
 
 
 Passo 5 - Implantação do Sigme no servidor e primeira execução
 --------------------------------------------------------------
 
-Em construção...
+Tudo pronto, o último passo consiste em executar o Sigme pela primeira vez para que as tabelas sejam criadas e os dados iniciais sejam inseridos no banco de dados. Siga os passos abaixo:
+
+
+1. Dentro do projeto Sigme no Eclipse, abra `Java Resources/src/META-INF/persistence.xml`, selecione a aba _Source_ na parte inferior do editor, localize a propriedade `hibernate.hbm2ddl.auto` que deve estar comentada:
+
+	```xml
+	<!--  property name="hibernate.hbm2ddl.auto" value="create" / -->
+	```
+	
+	E "descomente-a":
+	
+	```xml
+	<property name="hibernate.hbm2ddl.auto" value="create" />
+	```
+
+2. Na visão _Servers_, clique com o botão direito no servidor JBoss e selecione _Start_ para iniciar o servidor. Assegure-se também que o servidor MySQL está ativo;
+
+3. Clique com o botão direito no projeto Sigme e escolha _Run As > Run On Server_ para implantar a aplicação no servidor. Acompanhe o resultado na visão _Console_. O Eclipse abrirá um navegador interno para acessar a aplicação. Se desejar utilizar um navegador externo, basta apontá-lo para o endereço [[http://localhost:8080/Sigme/]];
+
+4. Neste ponto você pode verificar (usando o MySQL Workbench, por exemplo) se as tabelas foram criadas dentro da base de dados `sigme` no servidor MySQL. Em caso positivo, comente novamente a propriedade `hibernate.hbm2ddl.auto` nas configurações de persistência (em outras palavras, desfaça o que foi feito na instrução 1). Em caso negativo (o que provavelmente será acompanhado de exceções com relação a tabelas não existirem no banco de dados), experimente fazer o undeploy do Sigme, reiniciar o servidor e efetuar um novo deploy. Assegure-se de ter seguido todos os passos anteriores corretamente;
+
+5. Na tela inicial do Sigme, você deve encontrar o link "Instalar Sistema" à esquerda. Clique no link e siga as instruções do próprio Sigme para completar a instalação. Ao final, poderá utilizar o e-mail e senha informados para entrar no sistema, além de verificar que os dados iniciais foram preenchidos no banco de dados (veja, por exemplo, as tabelas City, ContactType, InstitutionType, Regional e State).
