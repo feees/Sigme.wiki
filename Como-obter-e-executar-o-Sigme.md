@@ -48,7 +48,9 @@ Com o EGit instalado clique em _File > Import..._ e escolha a opção _Projects 
 5. Em _Select a wizard to use for importing projects_, aguarde a clonagem do repositório e, em seguida, escolha a opção _Import existing projects_;
 6. Na última tela, _Import Projects_, o Eclipse deve ter reconhecido o projeto Sigme. Basta, portanto, clicar em _Finish_.
 
-O projeto Sigme aparecerá na visão _Project Explorer_ do Eclipse, possivelmente com uma série de erros. Iremos corrigi-los em seguida.
+O projeto Sigme aparecerá na visão _Project Explorer_ do Eclipse, possivelmente com uma série de erros. Iremos corrigi-los em seguida. Antes, porém, é necessário verificar que o Eclipse está configurado com a codificação de caracteres correta para o desenvolvimento no Sigme. O projeto utiliza a codificação Unicode (UTF-8). Para testar se a codificação está correta, abra o arquivo `Java Resources/src/META-INF/init-data/InstitutionType.data` e verifique se os acentos aparecem corretamente. 
+
+Caso não apareçam, abra as preferências do Eclipse (_Window > Preferences_ ou _Eclipse > Preferences_, dependendo do sistema operacional), escolha a categoria _General > Workspace_, localize a seção _Text file encoding_, selecione a opção _Other_ e o item _UTF-8_ dentro da combo box. Você também pode alterar o encoding padrão nas categorias _CSS Files_, _HTML Files_ e _JSP Files_, todas elas dentro da seção _Web_ e, por fim, também na categoria _XML > XML Files_.
 
 
 
