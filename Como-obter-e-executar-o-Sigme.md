@@ -52,6 +52,8 @@ O projeto Sigme aparecerá na visão _Project Explorer_ do Eclipse, possivelment
 
 Caso não apareçam, abra as preferências do Eclipse (_Window > Preferences_ ou _Eclipse > Preferences_, dependendo do sistema operacional), escolha a categoria _General > Workspace_, localize a seção _Text file encoding_, selecione a opção _Other_ e o item _UTF-8_ dentro da combo box. Você também pode alterar o encoding padrão nas categorias _CSS Files_, _HTML Files_ e _JSP Files_, todas elas dentro da seção _Web_ e, por fim, também na categoria _XML > XML Files_.
 
+Por fim, arquivos binários não são enviados ao repositório do Github e ainda não tive tempo e paciência para colocar o Maven (ou o Ant) pra funcionar neste projeto. Portanto, é preciso obter a versão citada na [página inicial do Sigme](https://github.com/vitorsouza/Sigme) do [PrimeFaces](http://www.primefaces.org) e do [tema](http://www.primefaces.org/themes.html) utilizado pelo Sigme, colocando os JARs no diretório WebContent/WEB-INF/lib. 
+
 
 
 Passo 3 - Integração do servidor de aplicações à IDE e ao projeto
