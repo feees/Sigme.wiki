@@ -12,7 +12,7 @@ A seguir encontram-se instruções detalhadas para obtenção e instalação do 
 
 
 
-## Passo 1 - Instalação das ferramentas necessárias
+### Passo 1 - Instalação das ferramentas necessárias
 
 Para executar o Sigme são necessários a IDE Eclipse, o servidor de aplicações JBoss e o banco de dados MySQL. As instruções contidas nesta wiki foram testadas com as seguintes versões destas ferramentas:
 
@@ -30,7 +30,7 @@ Como a instalação varia dependendo do sistema operacional (Linux, MacOS, Windo
 
 
 
-## Passo 2 - Obtenção do código-fonte do Sigme
+### Passo 2 - Obtenção do código-fonte do Sigme
 
 Para obter o código-fonte do Sigme no Github, clique em _File > Import..._ e escolha a opção _Projects from Git_ dentro da pasta _Git_. Na sequência:
 
@@ -49,7 +49,7 @@ Se tudo correu bem, o Maven deve ter obtido as dependências do Sigme e as deve 
 
 
 
-## Passo 3 - Integração do servidor de aplicações à IDE e ao projeto
+### Passo 3 - Integração do servidor de aplicações à IDE e ao projeto
 
 Sendo o Sigme um projeto em desenvolvimento, a sua implantação no servidor de aplicação se dará por intermédio da IDE. Para tanto, precisamos integrar o servidor de aplicações JBoss e a IDE Eclipse. Proceda da seguinte forma:
 
@@ -75,7 +75,7 @@ Neste ponto, o projeto Sigme não deverá ter mais nenhum erro (confira na visã
 
 
 
-## Passo 4 - Criação da base de dados e configuração do servidor de aplicações
+### Passo 4 - Criação da base de dados e configuração do servidor de aplicações
 
 O Sigme utiliza a JPA (Java Persistence API) para a persistência de objetos em banco de dados, apoiando-se sobre o Hibernate provido pelo servidor JBoss como implementação da JPA 2.0. Além da API padrão, o Hibernate oferece uma ferramenta de criação das tabelas do banco de dados a partir das definições das classes persistentes. Portanto, as únicas operações que precisam ser feitas diretamente no banco de dados MySQL são:
 
@@ -133,7 +133,7 @@ Com a base de dados criada, é preciso configurar a fonte de dados no servidor d
 
 
 
-## Passo 5 - Implantação do Sigme no servidor e primeira execução
+### Passo 5 - Implantação do Sigme no servidor e primeira execução
 
 Tudo pronto, o último passo consiste em executar o Sigme pela primeira vez para que as tabelas sejam criadas e os dados iniciais sejam inseridos no banco de dados. Siga os passos abaixo:
 
