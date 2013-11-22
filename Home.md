@@ -2,5 +2,6 @@ Bem-vindo à wiki do projeto Sigme. Nos links abaixo você poderá obter mais in
 
 * [[Visão geral]]
 * [[Como obter e executar o Sigme]]
+* [[Participando do desenvolvimento do Sigme]]
 
  
