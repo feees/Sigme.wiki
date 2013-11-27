@@ -18,11 +18,11 @@ Para executar o Sigme são necessários a IDE Eclipse, o servidor de aplicaçõe
 
 * Java SE Development Kit 7 ([download](http://www.oracle.com/technetwork/java/javase/downloads/java-se-jdk-7-download-432154.html));
 * Eclipse IDE for Java EE Developers, versão Kepler (4.3.1) SR1 ([download](http://www.eclipse.org/downloads/));
-* JBoss Application Server 7.1.1.Final ([download](http://www.jboss.org/jbossas/downloads));
+* JBoss Application Server 7.0.2.Final, certificado Java EE 6 Web Profile ([download](http://www.jboss.org/jbossas/downloads));
 * MySQL Server 5.6.10 ([download](http://www.mysql.com/downloads/));
 * MySQL Connector/J JDBC Driver v5.1.23 ([download](http://www.mysql.com/downloads/connector/j/)).
 
-Versões mais recentes destas ferramentas provavelmente também funcionarão, em especial o servidor MySQL, pois bancos de dados tendem a ser bastante estáveis com relação a atualizações. É provável também que o servidor _JBoss 7.0.2.Final Web Profile Only_ (ou alguma versão mais recente do JBoss Web Profile Only) também sirva.
+Versões mais recentes destas ferramentas provavelmente também funcionarão, em especial o servidor MySQL, pois bancos de dados tendem a ser bastante estáveis com relação a atualizações. A versão do JBoss certificada para o padrão Java EE 6 Full Profile também deve funcionar, porém para o Sigme bastam as tecnologias incluídas no Web Profile.
 
 Como a instalação varia dependendo do sistema operacional (Linux, MacOS, Windows), esta página não contém instruções detalhadas de instalação. Em geral, para o Eclipse e o JBoss AS basta descompactá-los em algum local do seu disco rígido (utilizaremos os termos `$ECLIPSE_HOME` e `$JBOSS_HOME` para nos referirmos aos diretórios onde foram descompactados, respectivamente, o Eclipse e o JBoss). O kit de desenvolvimento do Java e o MySQL Server podem ser instalados via assistente de instalação (MacOS, Windows) ou por meio de ferramenta de gerenciamento de pacotes (ex.: `apt-get` no Ubuntu Linux e outras distribuições baseadas no [Debian](http://www.debian.org)). O Connector/J será utilizado somente no passo 4 para integrar o servidor de aplicações ao banco de dados.
 
@@ -55,20 +55,20 @@ Sendo o Sigme um projeto em desenvolvimento, a sua implantação no servidor de 
 
 1. Na perspectiva _Java EE_ (que é aberta por padrão na versão do Eclipse _for Java EE Developers_), localize a visão _Servers_ (geralmente já aberta na parte inferior da tela, do contrário use o menu _Window > Show View_);
 2. Dentro desta visão, clique no link exibido (_No servers are available. Click this link to create a new server..._). Caso não o encontre, clique com o botão direito do mouse em algum espaço em branco da visão _Servers_ e escolha _New > Server_;
-3. Verifique se na categoria JBoss existe a opção _JBoss AS 7.1_. Caso já exista, pule para o passo 6;
+3. Verifique se na categoria JBoss existe a opção _JBoss AS 7.0_ (_7.1_ caso esteja usando a versão Full Profile). Caso já exista, pule para o passo 6;
 4. Caso não exista, clique no link _Download additional server adapters_, aguarde que o Eclipse obtenha as extensões possíveis, selecione a opção _JBossAS Tools_ e siga o assistente até sua conclusão, reiniciando o Eclipse em seguida;
 5. Após reiniciar, repita o passo 1 para retornar à janela _Define a New Server_;
-6. Dentro da categoria _JBoss Community_, escolha a opção _JBoss AS 7.1_ e clique _Next_;
+6. Dentro da categoria _JBoss Community_, escolha a opção _JBoss AS 7.0_ (_7.1_ caso esteja usando a versão Full Profile) e clique _Next_;
 7. No campo _Home Directory_, preencha o caminho completo para o diretório `$JBOSS_HOME`. Em _JRE_, escolha a versão 7 de Java instalada em seu computador;
 8. Clique _Finish_ e o JBoss aparecerá na visão _Servers_.
 
-Se tudo correu bem, ao iniciar o servidor (utilizando o botão "play" verde na visão _Servers_ ou clicando com o botão direito sobre o servidor e escolhendo a opção _Start_), eventualmente será exibida na visão _Console_ a mensagem `JBoss AS 7.1.1.Final "Brontes" started` e você poderá ver a página de boas-vindas do JBoss AS 7 acessando a URL http://localhost:8080.
+Se tudo correu bem, ao iniciar o servidor (utilizando o botão "play" verde na visão _Servers_ ou clicando com o botão direito sobre o servidor e escolhendo a opção _Start_), eventualmente será exibida na visão _Console_ a mensagem `JBoss AS 7.0.2.Final "Arc" started` (ou algo similar) e você poderá ver a página de boas-vindas do JBoss AS 7 acessando a URL http://localhost:8080.
 
 Com o JBoss integrado ao Eclipse, é hora de integrar o Sigme a ele:
 
 1. Clique com o botão direito no projeto Sigme e escolha _Properties_;
-2. Na categoria _Targeted Runtimes_, certifique que a opção _JBoss 7.1 Runtime_ seja a escolhida;
-3. Na categoria _Server_, marque o servidor _JBoss 7.1 Runtime Server_ como padrão;
+2. Na categoria _Targeted Runtimes_, certifique que a opção _JBoss 7.0_ seja a escolhida;
+3. Na categoria _Server_, marque o servidor _JBoss 7.0_ como padrão;
 4. Clique OK para confirmar as alterações.
 
 Neste ponto, o projeto Sigme não deverá ter mais nenhum erro (confira na visão _Markers_). Caso algum erro ainda seja apresentado, experimente clicar em _Project > Clean_ para forçar o Eclipse a recompilar toda a aplicação. Apesar do Sigme estar agora livre de erros, não podemos ainda efetuar a implantação, pois precisamos do banco de dados.
