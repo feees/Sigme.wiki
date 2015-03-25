@@ -92,24 +92,22 @@ O Sigme utiliza a JPA (Java Persistence API) para a persistência de objetos em 
 * Criar um usuário chamado `sigme` com senha `sigme`;
 * Dar permissão completa ao usuário `sigme` sobre a base de dados `sigme`.
 
-Tais operações podem ser feitas de qualquer cliente MySQL. No próprio site do MySQL é possível obter o [MySQL Workbench](http://www.mysql.com/products/workbench/), caso você não tenha nenhum cliente instalado ainda. Caso precise de instruções mais detalhadas de como criar uma base de dados e um usuário no banco, dê uma olhada em um [post no meu blog](http://www.inf.ufes.br/~vitorsouza/en/blog/developing-a-java-ee-6-web-profile-application-from-scratch/) (em inglês) no qual explico como desenvolver uma aplicação Java EE 6 Web Profile do zero.
-
-> Nota: [este post em um fórum](http://forums.mysql.com/read.php?160,568387,571696#msg-571696) pode ser útil se você tiver problemas ao tentar adicionar um novo usuário o servidor MySQL usando o MySQL Workbench.
+Você pode fazer as três operações acima com o MySQL WorkBench. Caso precise de ajuda, siga as instruções disponíveis no [Tutorial do nemo-utils](https://github.com/nemo-ufes/nemo-utils/wiki/Tutorial:-a-Java-EE-Web-Profile-application-with-nemo-utils,-part-2) (em inglês).
 
 Com a base de dados criada, é preciso configurar a fonte de dados no servidor de aplicações para que a unidade de persistência já presente nas configurações do Sigme funcione. Para fazer isso, certifique-se que o servidor WildFly está desligado e siga os passos abaixo:
 
 1. Navegue até o diretório `$WILDFLY_HOME/modules` e crie a seguinte estrutura de sub-diretórios: `com/mysql/main` (Utilizamos `/` para separar diretórios, porém usuários de Windows devem substitui-la por `\`);
 
-2. Copie o JAR do MySQL Connector/J para o diretório criado acima. No passo 1, foi feito o download desta ferramenta. Ao descompactá-la, você deve encontrar o arquivo `mysql-connector-java-5.1.23-bin.jar` (o nome pode variar com a versão). Este é o JAR do Connector/J;
+2. Copie o JAR do MySQL Connector/J para o diretório criado acima. No passo 1, foi feito o download desta ferramenta. Ao descompactá-la, você deve encontrar o arquivo `mysql-connector-java-5.1.35-bin.jar` (o nome pode variar com a versão). Este é o JAR do Connector/J;
 
-3. Ainda na pasta `com/mysql/main`, crie um arquivo com o nome `module.xml` e com o seguinte conteúdo (atenção: se você obteve uma versão diferente do MySQL Connector/J, altere o nome do arquivo `mysql-connector-java-5.1.23-bin.jar` pelo nome apropriado):
+3. Ainda na pasta `com/mysql/main`, crie um arquivo com o nome `module.xml` e com o seguinte conteúdo (atenção: se você obteve uma versão diferente do MySQL Connector/J, altere o nome do arquivo `mysql-connector-java-5.1.35-bin.jar` pelo nome apropriado):
 	
 	```xml
 	<?xml version="1.0" encoding="UTF-8"?>
 	 
 	<module xmlns="urn:jboss:module:1.0" name="com.mysql">
 	  <resources>
-	    <resource-root path="mysql-connector-java-5.1.23-bin.jar"/>
+	    <resource-root path="mysql-connector-java-5.1.35-bin.jar"/>
 	  </resources>
 	  <dependencies>
 	    <module name="javax.api"/>
@@ -127,17 +125,15 @@ Com a base de dados criada, é preciso configurar a fonte de dados no servidor d
 	    <user-name>sigme</user-name>
 	    <password>sigme</password>
 	  </security>
-	  <statement>
-	    <prepared-statement-cache-size>100</prepared-statement-cache-size>
-	    <share-prepared-statements/>
-	  </statement>
 	</datasource>
 	```
 	
 5. Neste mesmo arquivo de configuração, localize a tag `<drivers>` dentro da tag `<datasources>`, e adicione a seguinte configuração:
 	
 	```xml
-	<driver name="mysql" module="com.mysql"/>
+	<driver name="mysql" module="com.mysql">
+		<driver-class>com.mysql.jdbc.Driver</driver-class>
+	</driver>
 	```
 
 
@@ -146,23 +142,10 @@ Com a base de dados criada, é preciso configurar a fonte de dados no servidor d
 
 Tudo pronto, o último passo consiste em executar o Sigme pela primeira vez para que as tabelas sejam criadas e os dados iniciais sejam inseridos no banco de dados. Siga os passos abaixo:
 
+1. Na visão _Servers_, clique com o botão direito no servidor WildFly e selecione _Start_ para iniciar o servidor. Assegure-se também que o servidor MySQL está ativo;
 
-1. Dentro do projeto Sigme no Eclipse, abra `Java Resources/src/META-INF/persistence.xml`, selecione a aba _Source_ na parte inferior do editor, localize a propriedade `hibernate.hbm2ddl.auto` que deve estar comentada:
+2. Clique com o botão direito no projeto Sigme e escolha _Run As > Run On Server_ para implantar a aplicação no servidor. Acompanhe o resultado na visão _Console_. O Eclipse abrirá um navegador interno para acessar a aplicação. Se desejar utilizar um navegador externo, basta apontá-lo para o endereço [[http://localhost:8080/Sigme/]];
 
-	```xml
-	<!--  property name="hibernate.hbm2ddl.auto" value="create" / -->
-	```
-	
-	E "descomente-a":
-	
-	```xml
-	<property name="hibernate.hbm2ddl.auto" value="create" />
-	```
+3. Neste ponto você pode verificar (usando o MySQL Workbench, por exemplo) se as tabelas foram criadas dentro da base de dados `sigme` no servidor MySQL. Em caso positivo, comente novamente a propriedade `hibernate.hbm2ddl.auto` nas configurações de persistência (em outras palavras, desfaça o que foi feito na instrução 1). Em caso negativo (o que provavelmente será acompanhado de exceções com relação a tabelas não existirem no banco de dados), experimente fazer o undeploy do Sigme, reiniciar o servidor e efetuar um novo deploy. Assegure-se de ter seguido todos os passos anteriores corretamente;
 
-2. Na visão _Servers_, clique com o botão direito no servidor WildFly e selecione _Start_ para iniciar o servidor. Assegure-se também que o servidor MySQL está ativo;
-
-3. Clique com o botão direito no projeto Sigme e escolha _Run As > Run On Server_ para implantar a aplicação no servidor. Acompanhe o resultado na visão _Console_. O Eclipse abrirá um navegador interno para acessar a aplicação. Se desejar utilizar um navegador externo, basta apontá-lo para o endereço [[http://localhost:8080/Sigme/]];
-
-4. Neste ponto você pode verificar (usando o MySQL Workbench, por exemplo) se as tabelas foram criadas dentro da base de dados `sigme` no servidor MySQL. Em caso positivo, comente novamente a propriedade `hibernate.hbm2ddl.auto` nas configurações de persistência (em outras palavras, desfaça o que foi feito na instrução 1). Em caso negativo (o que provavelmente será acompanhado de exceções com relação a tabelas não existirem no banco de dados), experimente fazer o undeploy do Sigme, reiniciar o servidor e efetuar um novo deploy. Assegure-se de ter seguido todos os passos anteriores corretamente;
-
-5. Na tela inicial do Sigme, você deve encontrar o link "Instalar Sistema" à esquerda. Clique no link e siga as instruções do próprio Sigme para completar a instalação. Ao final, poderá utilizar o e-mail e senha informados para entrar no sistema, além de verificar que os dados iniciais foram preenchidos no banco de dados (veja, por exemplo, as tabelas City, ContactType, InstitutionType, Regional e State).
+4. Na tela inicial do Sigme, você deve encontrar o link "Instalar Sistema" à esquerda. Clique no link e siga as instruções do próprio Sigme para completar a instalação. Ao final, poderá utilizar o e-mail e senha informados para entrar no sistema, além de verificar que os dados iniciais foram preenchidos no banco de dados (veja, por exemplo, as tabelas City, ContactType, InstitutionType, Regional e State).
