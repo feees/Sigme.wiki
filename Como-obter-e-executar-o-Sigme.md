@@ -49,53 +49,35 @@ Caso não apareçam, abra as preferências do Eclipse (_Window > Preferences_ ou
 
 Se tudo correu bem, o Maven deve ter obtido as dependências do Sigme e as deve ter armazenado em seu computador, configurando o projeto para utilizá-las. Verifique, por exemplo, se um JAR do PrimeFaces encontra-se em `Java Resources/Libraries/Maven Dependencies`. Caso o Maven apresente erros, algumas dicas que podem resolver o problema:
 
-1. Localizar e apagar o diretório `.m2` no seu diretório home (`/home/seunome/` ou `C:\Usuarios\SeuNome`), depois clicar com o botão direito no projeto no Eclipse e escolher _Maven > Update Project_;
+* Localizar e apagar o diretório `.m2` no seu diretório home (`/home/seunome/` ou `C:\Usuarios\SeuNome`), depois clicar com o botão direito no projeto no Eclipse e escolher _Maven > Update Project_;
 
-2. Certificar-se que tanto o Eclipse quanto o WildFly encontram-se em diretórios cujos caminhos (_path_) não possuam espaços em branco no nome. Por exemplo, evitar `C:\Arquivos de Programa\Eclipse`.
+* Certificar-se que tanto o Eclipse quanto o WildFly encontram-se em diretórios cujos caminhos (_path_) não possuam espaços em branco no nome. Por exemplo, evitar `C:\Arquivos de Programa\Eclipse`.
 
 
 
 ### Passo 3 - Integração do servidor de aplicações à IDE e ao projeto
 
-#### Instruções novas (traduzir):
+Sendo o Sigme um projeto em desenvolvimento, a sua implantação no servidor de aplicação se dará por intermédio da IDE. Para tanto, precisamos integrar o servidor de aplicações WildFly e a IDE Eclipse. Proceda da seguinte forma:
 
-To deploy our application in WildFly during development more easily, it's recommended to integrate the IDE Eclipse with the application server WildFly. This is done through JBoss Tool, which can be installed through the following steps:
+1. Abra o Eclipse;
+2. Clique em _Help > Eclipse Marketplace..._;
+3. No campo _Find_, preencha `JBoss Tools`, clique no botão _Go_ e aguarde os resultados aparecerem;
+4. Localize o item _JBoss Tools (Luna)_ nos resultados e clique no seu botão _Install_;
+5. Selecione o item _JBossAS Tools_ e continue o processo, reiniciando o Eclipse ao final.
 
-1. Open Eclipse;
-2. Click on _Help > Eclipse Marketplace..._;
-3. In the _Find_ field, fill in `JBoss Tools`, click the _Go_ button and wait for the results to show up;
-4. Locate the _JBoss Tools (Luna)_ item at the results and click on its _Install_ button;
-5. Select the item _JBossAS Tools_ and continue the process, restarting Eclipse at the end of the process.
+Com o JBoss Tools instalado, depois que o Eclipse reiniciar, troque para a perspectiva Java EE se já não estiver nela (clique em _Window > Open Perspective > Other..._ e selecione _Java EE_) e abra a visão _Servers_ (se já não estiver disponível na parte inferior da perspectiva, clique em _Window > Show View > Servers_). Se você acabou de instalar o Eclipse, a visão _Servers_ deve estar vazia. Clique com o botão direito em seu conteúdo em branco e selecione _New > Server_. Siga o assistente, selecionando _WildFly 8.x_ como tipo de servidor e apontando para `$WILDFLY_HOME` quando perguntado qual o diretório do servidor.
 
-
-With JBoss Tools installed, after Eclipse is restarted switch to the Java EE perspective if not already in it (click on _Window > Open Perspective > Other..._ and select _Java EE_) and open the _Servers_ view (if not available at the bottom part of the perspective, click on _Window > Show View > Servers_). If you just installed Eclipse, the _Servers_ view should be empty. Right-click its blank contents and select _New > Server_. Follow the wizard, selecting _WildFly 8.x_ as the server type and pointing it to `$WILDFLY_HOME` when asked for the server's directory.
-
-At the end of the wizard, the WildFly server should be at the _Servers_ view. Right-clicking on it allows you to start, stop, restart the server. Try starting the server and if everything is OK you should see as the last message in the _Console_ view something like shown below. Then open http://localhost:8080/ and you should see WildFly's welcome page.
+No final do assistente, o servidor WildFly deve aparecer na visão _Servers_. Clicando com o botão direito nele permite que você inicie, pare ou reinicie o servidor. Experimente iniciar o servidor e, se tudo estiver certo, você deve ver como última mensagem na visão _Console_ algo como o trecho exibido abaixo. Então abra http://localhost:8080/ e você deverá ver a página de boas-vindas do WildFly.
 
 ```
 WildFly 8.2.0.Final "Tweek" started in 7473ms - Started 190 of 240 services (82 services are lazy, passive or on-demand)
 ```
 
-#### Instruções antigas (adaptar):
-
-Sendo o Sigme um projeto em desenvolvimento, a sua implantação no servidor de aplicação se dará por intermédio da IDE. Para tanto, precisamos integrar o servidor de aplicações WildFly e a IDE Eclipse. Proceda da seguinte forma:
-
-1. Na perspectiva _Java EE_ (que é aberta por padrão na versão do Eclipse _for Java EE Developers_), localize a visão _Servers_ (geralmente já aberta na parte inferior da tela, do contrário use o menu _Window > Show View_);
-2. Dentro desta visão, clique no link exibido (_No servers are available. Click this link to create a new server..._). Caso não o encontre, clique com o botão direito do mouse em algum espaço em branco da visão _Servers_ e escolha _New > Server_;
-3. Verifique se na categoria WildFly existe a opção _WildFly 8.0_ (_7.1_ caso esteja usando a versão Full Profile). Caso já exista, pule para o passo 6;
-4. Caso não exista, clique no link _Download additional server adapters_, aguarde que o Eclipse obtenha as extensões possíveis, selecione a opção _WildFlyAS Tools_ e siga o assistente até sua conclusão, reiniciando o Eclipse em seguida;
-5. Após reiniciar, repita o passo 1 para retornar à janela _Define a New Server_;
-6. Dentro da categoria _WildFly Community_, escolha a opção _WildFly AS 7.0_ (_7.1_ caso esteja usando a versão Full Profile) e clique _Next_;
-7. No campo _Home Directory_, preencha o caminho completo para o diretório `$WILDFLY_HOME`. Em _JRE_, escolha a versão 7 de Java instalada em seu computador;
-8. Clique _Finish_ e o WildFly aparecerá na visão _Servers_.
-
-Se tudo correu bem, ao iniciar o servidor (utilizando o botão "play" verde na visão _Servers_ ou clicando com o botão direito sobre o servidor e escolhendo a opção _Start_), eventualmente será exibida na visão _Console_ a mensagem `WildFly AS 7.0.2.Final "Arc" started` (ou algo similar) e você poderá ver a página de boas-vindas do WildFly AS 7 acessando a URL http://localhost:8080.
-
 Com o WildFly integrado ao Eclipse, é hora de integrar o Sigme a ele:
 
 1. Clique com o botão direito no projeto Sigme e escolha _Properties_;
-2. Na categoria _Targeted Runtimes_, certifique que a opção _WildFly 7.0_ seja a escolhida;
-3. Na categoria _Server_, marque o servidor _WildFly 7.0_ como padrão;
+2. Na categoria _Targeted Runtimes_, certifique que a opção _WildFly 8.x Runtime_ seja a escolhida;
+3. Na categoria _Server_, marque o servidor _WildFly 8.x_ como padrão;
 4. Clique OK para confirmar as alterações.
 
 Neste ponto, o projeto Sigme não deverá ter mais nenhum erro (confira na visão _Markers_). Caso algum erro ainda seja apresentado, experimente clicar em _Project > Clean_ para forçar o Eclipse a recompilar toda a aplicação. Apesar do Sigme estar agora livre de erros, não podemos ainda efetuar a implantação, pois precisamos do banco de dados.
